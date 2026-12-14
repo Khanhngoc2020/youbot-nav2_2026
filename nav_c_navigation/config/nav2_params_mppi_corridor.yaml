@@ -224,7 +224,7 @@ local_costmap:
       static_layer:
         plugin: nav2_costmap_2d::StaticLayer
         enabled: true
-        map_topic: /map
+        map_topic: map
         map_subscribe_transient_local: true
         subscribe_to_updates: false
       obstacle_layer:
@@ -232,7 +232,7 @@ local_costmap:
         enabled: true
         observation_sources: front_scan rear_scan
         front_scan:
-          topic: /front_scan
+          topic: front_scan
           max_obstacle_height: 2.0
           clearing: true
           marking: true
@@ -242,7 +242,7 @@ local_costmap:
           obstacle_max_range: 5.0
           obstacle_min_range: 0.05
         rear_scan:
-          topic: /rear_scan
+          topic: rear_scan
           max_obstacle_height: 2.0
           clearing: true
           marking: true
@@ -281,7 +281,7 @@ global_costmap:
         enabled: true
         observation_sources: front_scan rear_scan
         front_scan:
-          topic: /front_scan
+          topic: front_scan
           max_obstacle_height: 2.0
           clearing: true
           marking: true
@@ -291,7 +291,7 @@ global_costmap:
           obstacle_max_range: 5.0
           obstacle_min_range: 0.05
         rear_scan:
-          topic: /rear_scan
+          topic: rear_scan
           max_obstacle_height: 2.0
           clearing: true
           marking: true
@@ -419,8 +419,8 @@ collision_monitor:
     use_sim_time: true
     base_frame_id: base_footprint
     odom_frame_id: odom
-    cmd_vel_in_topic: /cmd_vel_smoothed
-    cmd_vel_out_topic: /cmd_vel
+    cmd_vel_in_topic: cmd_vel_smoothed
+    cmd_vel_out_topic: cmd_vel
     transform_tolerance: 0.3
     source_timeout: 1.0
     base_shift_correction: true
@@ -458,7 +458,7 @@ collision_monitor:
     - rear_scan
     front_scan:
       type: scan
-      topic: /front_scan
+      topic: front_scan
     rear_scan:
       type: scan
-      topic: /rear_scan
+      topic: rear_scan

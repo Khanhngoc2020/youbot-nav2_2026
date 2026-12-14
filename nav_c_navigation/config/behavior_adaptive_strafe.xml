@@ -8,10 +8,7 @@
             <ClearEntireCostmap service_name="global_costmap/clear_entirely_global_costmap" />
           </RecoveryNode>
         </RateController>
-        <RecoveryNode number_of_retries="0" name="FollowPath">
-          <FollowPath path="{path}" controller_id="FollowPath" />
-          <ClearEntireCostmap service_name="local_costmap/clear_entirely_local_costmap" />
-        </RecoveryNode>
+        <FollowPath path="{path}" controller_id="FollowPath" />
       </PipelineSequence>
       <ReactiveFallback name="RecoveryFallback">
         <GoalUpdated />

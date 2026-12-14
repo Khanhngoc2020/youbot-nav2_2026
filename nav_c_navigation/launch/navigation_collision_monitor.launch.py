@@ -57,6 +57,24 @@ def generate_launch_description():
     remappings = [('/tf', 'tf'),
                   ('/tf_static', 'tf_static')]
 
+    # Resolve costmap topics within the robot namespace.
+    def robot_topic(name):
+        return PythonExpression([
+            "'/' + '/'.join(filter(None, ['",
+            namespace,
+            "'.strip('/'), '",
+            name,
+            "']))"
+        ])
+
+    costmap_remappings = [
+        (robot_topic(f'{costmap}/{topic}'), robot_topic(topic))
+        for costmap in ['local_costmap', 'global_costmap']
+        for topic in ['front_scan', 'rear_scan', 'map']
+    ]
+
+    remappings = remappings + costmap_remappings
+
     # Create our own temporary YAML files that include substitutions
     param_substitutions = {
         'use_sim_time': use_sim_time,
@@ -247,6 +265,12 @@ def generate_launch_description():
                 parameters=[configured_params],
                 remappings=remappings +
                            [('cmd_vel', 'cmd_vel_nav'), ('cmd_vel_smoothed', 'cmd_vel_smoothed')]),
+            ComposableNode(
+                package='nav2_collision_monitor',
+                plugin='nav2_collision_monitor::CollisionMonitor',
+                name='collision_monitor',
+                parameters=[configured_params],
+                remappings=remappings),
             ComposableNode(
                 package='nav2_lifecycle_manager',
                 plugin='nav2_lifecycle_manager::LifecycleManager',
