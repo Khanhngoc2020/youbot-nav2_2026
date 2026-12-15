@@ -1,102 +1,49 @@
-# youBot Navigation 2026
+# NAV-C — SLAM and omnidirectional navigation
 
-Omnidirectional navigation for the KUKA youBot using ROS 2 Humble, Nav2, Cartographer SLAM, and Gazebo Classic.
+Docker environment for KUKA youBot using ROS 2 Humble, Nav2 and Gazebo Classic.
 
-Based on the [original youBot navigation project](https://github.com/y2421932143-netizen/youbot-nav2-slam).
-
-## Features
-
+- Cartographer SLAM with front and rear LiDAR.
 - MPPI controller with Omni motion model.
-- Front and rear LiDAR integration.
-- Cartographer SLAM and global path planning.
 - Adaptive corridor centering and wall clearance.
 - Adaptive sideways recovery for narrow passages.
 - Velocity smoothing and collision monitoring.
+- Namespace-aware topic remapping.
 
-## Updates
+## Quick start
 
-- Replaced absolute topic names with relative names.
-- Added namespace-aware remapping for LiDAR and map topics.
-- Added Collision Monitor to the composable launch configuration.
-- Removed the redundant zero-retry FollowPath recovery wrapper.
-- Preserved existing navigation algorithms and parameters.
-
-## Requirements
-
-- ROS 2 Humble
-- Docker and Docker Compose
-- Gazebo Classic
-- RViz2
-
-## Installation
-
-Clone the updated branch:
+Requires Docker Engine with Compose v2.
 
 ```bash
-git clone -b update https://github.com/Khanhngoc2020/youbot-nav2_2026.git
-cd youbot-nav2_2026/docker
-
+cd docker
 docker compose build
 docker compose up -d sim
-```
 
-Build the ROS 2 packages:
-
-```bash
 docker exec -it nav-c-sim-headless bash -ic \
 "cd /nav-c && colcon build --symlink-install --base-paths sim nav_c_navigation nav_c_corridor_centering"
-```
 
-## Running the simulation
-
-### Headless mode
-
-```bash
 docker exec -it nav-c-sim-headless bash -ic \
 "source /nav-c/install/setup.bash && ros2 launch nav_c_navigation demo_slam_nav2.launch.py gui:=false use_rviz:=false slam:=true slam_backend:=cartographer nav_start_delay:=20.0"
 ```
 
-### Gazebo and RViz (existing Mac VNC setup)
-
-With a running VNC display configured at `:1`:
+For Gazebo and RViz on Linux with X11 configured, use the `gui` Compose profile:
 
 ```bash
-docker exec -it \
--e DISPLAY=:1 \
--e LIBGL_ALWAYS_SOFTWARE=1 \
--e QT_X11_NO_MITSHM=1 \
-nav-c-sim-headless bash -ic \
-"source /nav-c/install/setup.bash && ros2 launch nav_c_navigation demo_slam_nav2.launch.py gui:=true use_rviz:=true slam:=true slam_backend:=cartographer nav_start_delay:=20.0"
+docker compose --profile gui up -d gui
 ```
 
-The display server must be configured separately on macOS.
-Use only one simulation instance at a time.
+Run the build and launch commands in `nav-c-sim-gui` with `gui:=true use_rviz:=true` for the launch. Stop the headless simulation before starting the GUI simulation.
+
+macOS requires a separately configured display server (e.g. VNC).
 
 ## Verification
 
-In another terminal:
+Run in another terminal:
 
 ```bash
 docker exec -it nav-c-sim-headless bash -ic \
 "source /nav-c/install/setup.bash && ros2 run nav_c_navigation verify_stack.py"
 ```
 
-Send a navigation goal:
+Build and default-namespace stack checks passed. Composition and non-empty namespace testing are pending.
 
-```bash
-docker exec -it nav-c-sim-headless bash -ic \
-"source /nav-c/install/setup.bash && ros2 run nav_c_navigation send_nav_goal.py --x 1.5 --y 0.5 --yaw 0.0"
-```
-
-Navigation goals can also be set using RViz2.
-
-## Validation
-
-- All four ROS 2 packages built successfully in the original release.
-- Updated navigation package built successfully.
-- Local and global costmap topic connections verified.
-- NAV-C stack checks passed.
-- Non-empty namespace and composition testing are pending.
-
-This project is intended for simulation. Additional validation is required before deployment on physical hardware.
-
+Based on the [original navigation project](https://github.com/y2421932143-netizen/youbot-nav2-slam).
